@@ -16,14 +16,18 @@ def test_soup():
 def test_whitespace():
     assert md(' a  b \t\t c ') == ' a b c '
     assert md(' a  b \n\n c ') == ' a b\nc '
+    assert md('a\rb') == 'a\nb'
+    assert md('a\tb') == 'a b'
+    assert md('a  b') == 'a b'
 
 
-def test_long_whitespace_run():
+@pytest.mark.parametrize('suffix', ['b', 'b\nc'])
+def test_long_whitespace_run(suffix):
     # A long run of spaces with no newline must not be rescanned from every
     # position while collapsing newline whitespace. The linear implementation
     # takes milliseconds; this generous limit catches the quadratic regression.
     start = time.monotonic()
-    assert md('a' + ' ' * 65536 + 'b') == 'a b'
+    assert md('a' + ' ' * 65536 + suffix) == 'a ' + suffix
     assert time.monotonic() - start < 5
 
 

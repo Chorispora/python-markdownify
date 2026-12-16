@@ -353,8 +353,11 @@ class MarkdownConverter(object):
             if self.options['wrap']:
                 text = re_all_whitespace.sub(' ', text)
             else:
-                text = re_newline_whitespace.sub('\n', text)
-                text = re_whitespace.sub(' ', text)
+                # Most text nodes are already single lines with single spaces.
+                if '\n' in text or '\r' in text:
+                    text = re_newline_whitespace.sub('\n', text)
+                if '\t' in text or '  ' in text:
+                    text = re_whitespace.sub(' ', text)
 
         # escape special characters if we're not inside a preformatted or code element
         if '_noformat' not in parent_tags:
